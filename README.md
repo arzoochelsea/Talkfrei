@@ -7,7 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-163F35?style=flat-square&logo=node.js)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Web-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![Gemini](https://img.shields.io/badge/Gemini-AI-4285F4?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Migration%20in%20progress-lightgrey?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Deployment%20pending-lightgrey?style=flat-square)
 
 </div>
 
@@ -45,7 +45,15 @@ The existing application uses Node.js, vanilla JavaScript, HTML, CSS, Gemini and
 
 ## Project status
 
-This is the new TalkFrei repository. The application source and deployment are being migrated from the earlier Frag Mal project. Setup instructions and the new live URL will be added once migration is complete.
+The rebuilt source is ready for deployment. The new live URL has not yet been verified.
+
+## Run locally
+
+Requires Node.js 22+. Set `GEMINI_API_KEY` in your environment, optionally set `GEMINI_MODEL`, then run `npm start`. Open http://localhost:3000. No visitor API key is required.
+
+## Deploy on Render
+
+Use the included `render.yaml` Blueprint or create a Node web service with build command `npm install`, start command `npm start`, and an empty root directory. Set `GEMINI_API_KEY` privately in Render. The desired service name is `talkfrei`, subject to availability.
 
 ## Privacy and responsible use
 
