@@ -1,7 +1,7 @@
 import {schema,validate,asText,curated,prompt} from './engine.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
-const key=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
+const key=(process.env.GEMINI_API_KEY||'').trim(),model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
 const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
 const counts=new Map();let total=0,day='',active=0;
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
@@ -11,7 +11,7 @@ if(req.method==='GET'&&assets[path]){const [file,type]=assets[path];res.writeHea
 if(req.method==='GET'&&path==='/api/status')return json(res,200,{live:Boolean(key)});
 if(req.method!=='POST'||path!=='/api/ask')return json(res,404,{error:'Not found'});
 
-if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return json(res,403,{error:'Invalid origin'});
+if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin)}catch{return json(res,403,{error:'Invalid origin'})}const host=String(req.headers.host||'').toLowerCase();const forwarded=String(req.headers['x-forwarded-host']||'').split(',')[0].trim().toLowerCase();const publicHost=String(process.env.RENDER_EXTERNAL_HOSTNAME||'').toLowerCase();if(!['http:','https:'].includes(origin.protocol)||![host,publicHost,...(publicHost?[forwarded].filter(h=>h===publicHost):[])].includes(origin.host.toLowerCase()))return json(res,403,{error:'Open TalkFrei directly in your browser and retry.'})}
 if(!String(req.headers['content-type']).startsWith('application/json'))return json(res,415,{error:'JSON required'});
 let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>24000)return json(res,413,{error:'Message too large'})}
 let data;try{data=JSON.parse(body)}catch{return json(res,400,{error:'Invalid JSON'})}
@@ -39,5 +39,5 @@ for(let attempt=0;attempt<2;attempt++){
 }
 return json(res,502,{error:lastError});
 }finally{active--}
-}catch(e){if(!res.headersSent)json(res,500,{error:'Request failed. Please try again.'});else res.end()}
+}catch(e){if(!res.headersSent)json(res,e.name==='TimeoutError'?504:500,{error:e.name==='TimeoutError'?'AI took too long. Tap send to retry.':'Request failed. Please try again.'});else res.end()}
 }).listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('TalkFrei listening'));
