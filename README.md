@@ -21,16 +21,14 @@ From ordering coffee to navigating professional conversations, TalkFrei offers c
 
 ## Explore the application
 
-| Feature | Purpose |
+| Section | Purpose |
 | --- | --- |
-| Everyday conversations | Ask questions and explore natural German expressions |
-| Speak & pronounce | Dictate messages, listen to responses and practise phrases |
-| Learn German | Explore vocabulary and grammar at A1–C2 levels |
-| Write & translate | Draft messages, correct sentences and compare registers |
-| Podcast library | Discover free listening resources by level and interest |
-| Phrasebook | Save useful expressions locally |
-| Interview practice | Practise professional communication |
-| Conversation history | Revisit previous chats on the same browser |
+| German Assistant | Everyday phrases, speaking, pronunciation, translation, grammar, vocabulary and interview practice in a single chat |
+| Writing | Compose, reply to and improve emails, WhatsApp messages and letters |
+| Legal & Documents | Full translation, plain-language summary and explicitly stated deadlines or actions |
+| Podcasts | Explore listening resources by level and topic |
+| Phrasebook | Revisit saved expressions |
+| Chat history | Reopen previous conversations on the same browser |
 
 ### A conversation, not just a translation
 
