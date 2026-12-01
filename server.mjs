@@ -1,4 +1,4 @@
-import {schema,validate,asText,curated,prompt,draftPrompt,draftInput} from './engine.mjs';
+import {schema,validate,asText,curated,prompt,draftPrompt,draftInput,documentSchema,documentPrompt,validateDocument} from './engine.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 const key=(process.env.GEMINI_API_KEY||'').trim(),model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
@@ -13,12 +13,13 @@ if(req.method!=='POST'||path!=='/api/ask')return json(res,404,{error:'Not found'
 
 if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin)}catch{return json(res,403,{error:'Invalid origin'})}const host=String(req.headers.host||'').toLowerCase();const forwarded=String(req.headers['x-forwarded-host']||'').split(',')[0].trim().toLowerCase();const publicHost=String(process.env.RENDER_EXTERNAL_HOSTNAME||'').toLowerCase();if(!['http:','https:'].includes(origin.protocol)||![host,publicHost,...(publicHost?[forwarded].filter(h=>h===publicHost):[])].includes(origin.host.toLowerCase()))return json(res,403,{error:'Open TalkFrei directly in your browser and retry.'})}
 if(!String(req.headers['content-type']).startsWith('application/json'))return json(res,415,{error:'JSON required'});
-let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>24000)return json(res,413,{error:'Message too large'})}
+let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>100000)return json(res,413,{error:'Message too large'})}
 let data;try{data=JSON.parse(body)}catch{return json(res,400,{error:'Invalid JSON'})}
-const message=typeof data.message==='string'?data.message.trim():'';if(!message||message.length>6000)return json(res,400,{error:'Enter a message up to 6000 characters.'});
+const documentMode=data.mode==='Legal documents'&&data.document&&typeof data.document==='object';
+const message=typeof data.message==='string'?data.message.trim():'';const maxLength=documentMode?16000:6000;if(!message||message.length>maxLength)return json(res,400,{error:'Enter text up to '+maxLength+' characters.'});
 const depth=['quick','explain','deep'].includes(data.depth)?data.depth:'quick';
 const drafting=data.draft&&typeof data.draft==='object'&&data.mode==='Writing studio';
-const local=!drafting&&(!Array.isArray(data.history)||!data.history.length)?curated(message,depth):null;
+const local=!documentMode&&!drafting&&(!Array.isArray(data.history)||!data.history.length)?curated(message,depth):null;
 if(local)return json(res,200,{answer:asText(local),response:local,source:'curated'});
 if(!key)return json(res,503,{error:'AI is not configured. Daily expressions and selected everyday phrases remain available.'});
 const today=new Date().toISOString().slice(0,10);if(today!==day){day=today;total=0;counts.clear()}
@@ -28,18 +29,18 @@ total++;counts.set(ip,(counts.get(ip)||0)+1);active++;
 try{const level=['A1','A2','B1','B2','C1','C2'].includes(data.level)?data.level:'B1';const mode=String(data.mode||'Everyday German').slice(0,60);const history=Array.isArray(data.history)?data.history.slice(-8).filter(x=>x&&['user','model'].includes(x.role)&&typeof x.text==='string').map(x=>({role:x.role,parts:[{text:x.text.slice(0,1800)}]})):[];
 const detailed=depth==='deep'||/explain in detail|ausführlich|step by step/i.test(message);
 const writing=/\b(email|e-mail|letter|anschreiben|brief|message|whatsapp)\b/i.test(message);
-const system=drafting?draftPrompt(data.draft):prompt(level,mode,depth);
-const userContent=drafting?draftInput(message,data.draft):message;
+const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth);
+const userContent=documentMode?JSON.stringify({source:message}):drafting?draftInput(message,data.draft):message;
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';
 for(let attempt=0;attempt<2;attempt++){
- const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':'')}]},contents:[...(drafting?[]:history),{role:'user',parts:[{text:userContent}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,maxOutputTokens:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2}}),signal:AbortSignal.timeout(depth==='quick'?25000:40000)});
+ const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':'')}]},contents:[...(drafting||documentMode?[]:history),{role:'user',parts:[{text:userContent}]}],generationConfig:{responseMimeType:'application/json',responseSchema:documentMode?documentSchema:schema,maxOutputTokens:documentMode?16000:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2}}),signal:AbortSignal.timeout(documentMode?60000:depth==='quick'?25000:40000)});
  if(!response.ok)return json(res,response.status===429?429:502,{error:'AI provider unavailable ('+response.status+'). Please try again later.'});
  const out=await response.json();const candidate=out.candidates?.[0];const raw=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
- try{if(candidate?.finishReason!=='STOP')throw Error('Incomplete response');const value=validate(JSON.parse(raw));if(drafting&&(!['email','message'].includes(value.intent)||!value.body))throw Error('Invalid writing draft');return json(res,200,{answer:asText(value),response:value,source:'ai',elapsedMs:Date.now()-started})}catch{lastError='The AI could not produce a reliable structured answer. Please rephrase or try again.'}
- if(Date.now()-started>35000)break;
+ try{if(candidate?.finishReason!=='STOP')throw Error('Incomplete response');if(documentMode)return json(res,200,{document:validateDocument(JSON.parse(raw))});const value=validate(JSON.parse(raw));if(drafting&&(!['email','message'].includes(value.intent)||!value.body))throw Error('Invalid writing draft');return json(res,200,{answer:asText(value),response:value,source:'ai',elapsedMs:Date.now()-started})}catch{lastError='The AI could not produce a reliable structured answer. Please rephrase or try again.'}
+ if(documentMode||Date.now()-started>35000)break;
 }
-return json(res,502,{error:lastError});
+return json(res,502,{error:documentMode?'The complete translation could not be returned. Divide the text into smaller sections and try again.':lastError});
 }finally{active--}
 }catch(e){if(!res.headersSent)json(res,e.name==='TimeoutError'?504:500,{error:e.name==='TimeoutError'?'AI took too long. Tap send to retry.':'Request failed. Please try again.'});else res.end()}
 }).listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('TalkFrei listening'));
