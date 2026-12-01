@@ -22,3 +22,6 @@ test('writing preferences are allowlisted',()=>assert.ok(draftPrompt({channel:'i
 
 test('document translation and summary are independently required',()=>{assert.throws(()=>validateDocument({translation:'Full text',summary:'',actions:[],uncertainties:[]}));assert.equal(validateDocument({translation:'Full text',summary:'Short summary',actions:['Deadline: 1 May'],uncertainties:[]}).translation,'Full text')});
 test('document prompt preserves clauses and avoids legal advice',()=>{assert.match(documentPrompt('en'),/EVERY heading/);assert.match(documentPrompt('en'),/English/);assert.match(documentPrompt('de'),/German/);assert.match(documentPrompt('en'),/do not calculate/)});
+
+test('umziehen comparison is grammar, not a translation list',()=>{for(const depth of ['quick','explain','deep']){const r=curated('What is the difference between umziehen and umgezogen?',depth);assert.equal(r.intent,'grammar');assert.match(r.body,/infinitive/);assert.match(r.body,/sein/);assert.equal(r.cards[2].german,'Ich bin letzte Woche umgezogen.');assert.equal(r.cards.length,depth==='deep'?4:3)}});
+test('comparison instructions distinguish grammar from translation',()=>assert.match(prompt('B2','German Assistant','quick'),/NOT a translation request/));
