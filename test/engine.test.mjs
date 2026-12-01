@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {curated,validate,asText,daily,prompt} from '../engine.mjs';
+test('formal and informal translations are separate',()=>{const r=curated('How are you?');assert.equal(r.cards.length,2);assert.equal(r.cards[0].german,'Wie geht es Ihnen?');assert.equal(r.cards[1].german,'Wie geht es dir?')});
+test('coffee is naturally neutral, not falsely formal',()=>assert.ok(curated('How do I order a coffee naturally?').cards.every(x=>x.register==='Neutral')));
+test('correction preserves original meaning',()=>assert.equal(curated('Correct: Ich habe gestern nach München gegangen.').cards[0].german,'Ich bin gestern nach München gegangen.'));
+test('known fabricated idiom rejected',()=>assert.throws(()=>validate({intent:'idiom',cards:[{register:'Expression',german:'Das läuft wie am Schmiermädchen.',meaning:'smoothly'}],body:'',note:''})));
+test('daily expressions are nonempty',()=>{for(const x of daily)assert.ok(x.every(Boolean));assert.ok(curated('daily German expression').cards.length)});
+test('bad schema rejected',()=>{for(const x of [null,{}, {intent:'translation',cards:[],body:'hello',note:''}])assert.throws(()=>validate(x))});
+test('direct factual answer allowed',()=>assert.equal(validate({intent:'question',cards:[],body:'Berlin.',note:''}).body,'Berlin.'));
+test('email draft allowed',()=>assert.ok(asText(validate({intent:'email',cards:[],body:'Guten Tag,\nich möchte einen Termin vereinbaren.\nMit freundlichen Grüßen',note:''})).includes('Termin')));
+test('unknown or detailed input uses AI',()=>{assert.equal(curated('What is the difference between bekommen and kriegen?'),null);assert.equal(curated('How are you?','deep'),null)});
+test('professional examples use appropriate register',()=>assert.equal(curated('How do I ask my colleague to help me?').cards[0].register,'Formal · Sie'));
+test('repeat request has neutral alternative',()=>assert.equal(curated('How can I politely ask someone to repeat themselves?').cards[2].german,'Wie bitte?'));
+test('prompt states selected depth',()=>assert.ok(prompt('B2','Everyday German','quick').includes('Depth: quick')));

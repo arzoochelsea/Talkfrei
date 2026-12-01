@@ -1,4 +1,4 @@
-name: Syntax checks
+name: TalkFrei quality checks
 on: [push, pull_request]
 jobs:
   check:
@@ -9,3 +9,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+
+      - run: npm test
