@@ -31,11 +31,11 @@ const system=prompt(level,mode,depth);
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';
 for(let attempt=0;attempt<2;attempt++){
- const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':'')}]},contents:[...history,{role:'user',parts:[{text:message}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,maxOutputTokens:detailed||writing?1800:depth==='explain'?1000:650,temperature:0.2}}),signal:AbortSignal.timeout(18000)});
+ const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':'')}]},contents:[...history,{role:'user',parts:[{text:message}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,maxOutputTokens:detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2}}),signal:AbortSignal.timeout(depth==='quick'?25000:40000)});
  if(!response.ok)return json(res,response.status===429?429:502,{error:'AI provider unavailable ('+response.status+'). Please try again later.'});
  const out=await response.json();const candidate=out.candidates?.[0];const raw=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
  try{if(candidate?.finishReason!=='STOP')throw Error('Incomplete response');const value=validate(JSON.parse(raw));return json(res,200,{answer:asText(value),response:value,source:'ai',elapsedMs:Date.now()-started})}catch{lastError='The AI could not produce a reliable structured answer. Please rephrase or try again.'}
- if(Date.now()-started>12000)break;
+ if(Date.now()-started>35000)break;
 }
 return json(res,502,{error:lastError});
 }finally{active--}
