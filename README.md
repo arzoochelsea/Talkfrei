@@ -4,10 +4,12 @@
 
 **Your AI-powered German conversation and learning companion.**
 
+[**Launch TalkFrei →**](https://talkfreii.onrender.com/)
+
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-163F35?style=flat-square&logo=node.js)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Web-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![Gemini](https://img.shields.io/badge/Gemini-AI-4285F4?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Deployment%20pending-lightgrey?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Live-163F35?style=flat-square)
 
 </div>
 
@@ -45,7 +47,9 @@ The existing application uses Node.js, vanilla JavaScript, HTML, CSS, Gemini and
 
 ## Project status
 
-The rebuilt source is ready for deployment. The new live URL has not yet been verified.
+**Live application:** https://talkfreii.onrender.com/
+
+The current public address has been confirmed working by the project owner. AI availability depends on the configured provider and hosting limits.
 
 ## Run locally
 
@@ -53,7 +57,7 @@ Requires Node.js 22+. Set `GEMINI_API_KEY` in your environment, optionally set `
 
 ## Deploy on Render
 
-Use the included `render.yaml` Blueprint or create a Node web service with build command `npm install`, start command `npm start`, and an empty root directory. Set `GEMINI_API_KEY` privately in Render. The desired service name is `talkfrei`, subject to availability.
+Use the included `render.yaml` Blueprint or create a Node web service with build command `npm install`, start command `npm start`, and an empty root directory. Set `GEMINI_API_KEY` privately in Render. The current hosted service uses `talkfreii.onrender.com`. Existing service settings and secrets should be preserved when deploying updates.
 
 ## Privacy and responsible use
 
