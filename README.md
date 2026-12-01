@@ -13,9 +13,9 @@
 
 ## About TalkFrei
 
-TalkFrei combines the English word **Talk** with the German word **frei** (free). Its goal is to make everyday German communication more approachable through natural conversations, contextual explanations and listening practice.
+TalkFrei is an AI-powered German communication platform designed for everyday life. Ask questions, practise conversations, explore natural expressions, write messages and improve your listening skills — all in one place.
 
-Instead of treating language as a collection of isolated translations, TalkFrei helps learners understand what to say, how to say it and when a particular expression is appropriate.
+From ordering coffee to navigating professional conversations, TalkFrei offers context-aware language assistance tailored to your needs and proficiency level. Learn through real situations, with the freedom to explore at your own pace.
 
 ## Explore the application
 
