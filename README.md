@@ -1,0 +1,64 @@
+<div align="center">
+
+<img src="docs/brand.svg" alt="TalkFrei — Speak freely. Learn naturally." width="100%">
+
+**Your AI-powered German conversation and learning companion.**
+
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-163F35?style=flat-square&logo=node.js)
+![JavaScript](https://img.shields.io/badge/JavaScript-Web-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Gemini](https://img.shields.io/badge/Gemini-AI-4285F4?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Migration%20in%20progress-lightgrey?style=flat-square)
+
+</div>
+
+## About TalkFrei
+
+TalkFrei combines the English word **Talk** with the German word **frei** (free). Its goal is to make everyday German communication more approachable through natural conversations, contextual explanations and listening practice.
+
+Instead of treating language as a collection of isolated translations, TalkFrei helps learners understand what to say, how to say it and when a particular expression is appropriate.
+
+## Explore the application
+
+| Feature | Purpose |
+| --- | --- |
+| Everyday conversations | Ask questions and explore natural German expressions |
+| Speak & pronounce | Dictate messages, listen to responses and practise phrases |
+| Learn German | Explore vocabulary and grammar at A1–C2 levels |
+| Write & translate | Draft messages, correct sentences and compare registers |
+| Podcast library | Discover free listening resources by level and interest |
+| Phrasebook | Save useful expressions locally |
+| Interview practice | Practise professional communication |
+| Conversation history | Revisit previous chats on the same browser |
+
+### A conversation, not just a translation
+
+**You:** How do I order a coffee naturally in German?
+
+**TalkFrei:**  
+- **Ich hätte gern einen Kaffee.** — polite and natural  
+- **Einen Kaffee, bitte.** — short and everyday  
+- **Ich nehme einen Kaffee.** — neutral when choosing an order  
+
+## Technology
+
+The existing application uses Node.js, vanilla JavaScript, HTML, CSS, Gemini and browser speech recognition/synthesis. AI usage depends on provider quotas and availability. Speech support varies by browser.
+
+## Project status
+
+This is the new TalkFrei repository. The application source and deployment are being migrated from the earlier Frag Mal project. Setup instructions and the new live URL will be added once migration is complete.
+
+## Privacy and responsible use
+
+The existing application stores conversation history and saved expressions locally in the browser. AI requests and recent conversational context may be sent to the configured cloud provider. Browser speech recognition may also use an external service. Do not enter sensitive information. AI-generated answers should be checked when accuracy matters.
+
+Podcast links point to external publishers; optional paid extras may exist.
+
+---
+
+<div align="center">
+
+**Speak freely. Learn naturally.**
+
+Built for everyday communication.
+
+</div>
