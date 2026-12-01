@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {curated,validate,asText,daily,prompt} from '../engine.mjs';
 test('formal and informal translations are separate',()=>{const r=curated('How are you?');assert.equal(r.cards.length,2);assert.equal(r.cards[0].german,'Wie geht es Ihnen?');assert.equal(r.cards[1].german,'Wie geht es dir?')});
-test('coffee is naturally neutral, not falsely formal',()=>assert.ok(curated('How do I order a coffee naturally?').cards.every(x=>x.register==='Neutral')));
+test('coffee separates polite neutral and colloquial ordering',()=>{const r=curated('How do I order a coffee naturally?');assert.deepEqual(r.cards.map(x=>x.register),['Neutral','Colloquial']);assert.match(r.note,/regions/)});
 test('correction preserves original meaning',()=>assert.equal(curated('Correct: Ich habe gestern nach München gegangen.').cards[0].german,'Ich bin gestern nach München gegangen.'));
 test('known fabricated idiom rejected',()=>assert.throws(()=>validate({intent:'idiom',cards:[{register:'Expression',german:'Das läuft wie am Schmiermädchen.',meaning:'smoothly'}],body:'',note:''})));
 test('daily expressions are nonempty',()=>{for(const x of daily)assert.ok(x.every(Boolean));assert.ok(curated('daily German expression').cards.length)});
