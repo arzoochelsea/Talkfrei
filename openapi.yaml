@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  title: TalkFrei API
+  version: 1.2.0
+paths:
+  /healthz:
+    get:
+      responses:
+        '200':
+          description: Process is running
+  /api/status:
+    get:
+      responses:
+        '200':
+          description: AI configuration indicator
+  /api/ask:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message:
+                  type: string
+                  maxLength: 16000
+                level:
+                  type: string
+                  enum: [A1, A2, B1, B2, C1, C2]
+                depth:
+                  type: string
+                  enum: [quick, explain, deep]
+                mode:
+                  type: string
+                history:
+                  type: array
+                  items:
+                    type: object
+                draft:
+                  type: object
+                document:
+                  type: object
+      responses:
+        '200':
+          description: Structured answer or document translation
+        '400':
+          description: Invalid input
+        '403':
+          description: Invalid origin
+        '413':
+          description: Request too large
+        '415':
+          description: Unsupported media type
+        '429':
+          description: Quota exceeded
+        '502':
+          description: Invalid or unavailable provider response
+        '503':
+          description: Provider not configured
+        '504':
+          description: Provider timeout

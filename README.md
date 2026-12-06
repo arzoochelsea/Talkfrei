@@ -72,3 +72,9 @@ Podcast links point to external publishers; optional paid extras may exist.
 Built for everyday communication.
 
 </div>
+
+## Engineering (1.2.0 development candidate)
+
+The native Node backend uses an injectable AI gateway, Gemini transport adapter, structured response validation, request IDs and privacy-conscious request timing logs. See [architecture](ARCHITECTURE.md), [API contract](openapi.yaml), [security](SECURITY.md), and [evaluation protocol](benchmarks/README.md).
+
+Run `npm run check` and `npm test` locally. For a container: `docker build -t talkfrei:dev .` then `docker run --rm -p 3000:3000 --env-file .env talkfrei:dev` (create the local untracked .env first). The current production deployment remains unchanged. Evaluation scenarios are unverified; no measured linguistic accuracy is claimed.

@@ -9,11 +9,11 @@ const gateway=createGateway(createGeminiProvider({key,model}));
 const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
 const counts=new Map();let total=0,day='',active=0;
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
-export const server=http.createServer(async(req,res)=>{const requestId=randomUUID(), startedAt=Date.now();res.setHeader('X-Request-ID',requestId);res.once('finish',()=>console.log(JSON.stringify({event:'http_request',requestId,method:req.method,status:res.statusCode,durationMs:Date.now()-startedAt})));res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+export function createServer({aiGateway=gateway,configured=Boolean(key)}={}){return http.createServer(async(req,res)=>{const requestId=randomUUID(), startedAt=Date.now();res.setHeader('X-Request-ID',requestId);res.once('finish',()=>console.log(JSON.stringify({event:'http_request',requestId,method:req.method,status:res.statusCode,durationMs:Date.now()-startedAt})));res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
 try{const path=new URL(req.url,'http://localhost').pathname;
 if(req.method==='GET'&&assets[path]){const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(await readFile(new URL('./public/'+file,import.meta.url)));return}
 if(req.method==='GET'&&path==='/healthz')return json(res,200,{status:'ok'});
-if(req.method==='GET'&&path==='/api/status')return json(res,200,{live:Boolean(key)});
+if(req.method==='GET'&&path==='/api/status')return json(res,200,{live:configured});
 if(req.method!=='POST'||path!=='/api/ask')return json(res,404,{error:'Not found'});
 
 if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin)}catch{return json(res,403,{error:'Invalid origin'})}const host=String(req.headers.host||'').toLowerCase();const forwarded=String(req.headers['x-forwarded-host']||'').split(',')[0].trim().toLowerCase();const publicHost=String(process.env.RENDER_EXTERNAL_HOSTNAME||'').toLowerCase();if(!['http:','https:'].includes(origin.protocol)||![host,publicHost,...(publicHost?[forwarded].filter(h=>h===publicHost):[])].includes(origin.host.toLowerCase()))return json(res,403,{error:'Open TalkFrei directly in your browser and retry.'})}
@@ -27,7 +27,7 @@ const depth=['quick','explain','deep'].includes(data.depth)?data.depth:'quick';
 const drafting=data.draft&&typeof data.draft==='object'&&data.mode==='Writing studio';
 const local=!documentMode&&!drafting&&(!Array.isArray(data.history)||!data.history.length)?curated(message,depth):null;
 if(local)return json(res,200,{answer:asText(local),response:local,source:'curated'});
-if(!key)return json(res,503,{error:'AI is not configured. Daily expressions and selected everyday phrases remain available.'});
+if(!configured)return json(res,503,{error:'AI is not configured. Daily expressions and selected everyday phrases remain available.'});
 const today=new Date().toISOString().slice(0,10);if(today!==day){day=today;total=0;counts.clear()}
 const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').split(',')[0].trim();
 if(total>=100||(counts.get(ip)||0)>=40||active>=4)return json(res,429,{error:'Shared AI limit reached. Try again later.'});
@@ -40,7 +40,7 @@ const userContent=documentMode?JSON.stringify({source:message}):drafting?draftIn
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';
 for(let attempt=0;attempt<2;attempt++){
- const response=await gateway.generate({system:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':''),contents:[...(drafting||documentMode?[]:history),{role:'user',parts:[{text:userContent}]}],generationConfig:{responseMimeType:'application/json',responseSchema:documentMode?documentSchema:schema,maxOutputTokens:documentMode?16000:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2},timeoutMs:documentMode?60000:depth==='quick'?25000:40000});
+ const response=await aiGateway.generate({system:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':''),contents:[...(drafting||documentMode?[]:history),{role:'user',parts:[{text:userContent}]}],generationConfig:{responseMimeType:'application/json',responseSchema:documentMode?documentSchema:schema,maxOutputTokens:documentMode?16000:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2},timeoutMs:documentMode?60000:depth==='quick'?25000:40000});
  if(!response.ok)return json(res,response.status===429?429:502,{error:'AI provider unavailable ('+response.status+'). Please try again later.'});
  const out=await response.json();const candidate=out.candidates?.[0];const raw=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
  try{if(candidate?.finishReason!=='STOP')throw Error('Incomplete response');if(documentMode)return json(res,200,{document:validateDocument(JSON.parse(raw))});const value=validate(JSON.parse(raw));if(drafting&&(!['email','message'].includes(value.intent)||!value.body))throw Error('Invalid writing draft');return json(res,200,{answer:asText(value),response:value,source:'ai',elapsedMs:Date.now()-started})}catch{lastError='The AI could not produce a reliable structured answer. Please rephrase or try again.'}
@@ -49,4 +49,6 @@ for(let attempt=0;attempt<2;attempt++){
 return json(res,502,{error:documentMode?'The complete translation could not be returned. Divide the text into smaller sections and try again.':lastError});
 }finally{active--}
 }catch(e){if(!res.headersSent)json(res,e.name==='TimeoutError'?504:500,{error:e.name==='TimeoutError'?'AI took too long. Tap send to retry.':'Request failed. Please try again.'});else res.end()}
-}).listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('TalkFrei listening'));
+})}
+import {pathToFileURL} from 'node:url';
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)createServer().listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('TalkFrei listening'));
