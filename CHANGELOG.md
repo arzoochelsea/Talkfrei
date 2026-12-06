@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Replace generic writing action with a reply workflow: optional reply instruction, independent reply language (German by default), editable suggested reply.
+- Keep translation and summary unchanged.
+
 ## 1.4.0
 
 - Expand the listening directory and add a reading workspace with news, stories, science and documentary links.

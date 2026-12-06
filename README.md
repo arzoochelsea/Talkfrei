@@ -17,7 +17,7 @@ TalkFrei brings these tasks together in one interface. It is designed around eve
 | Workspace | What it does |
 | --- | --- |
 | German Assistant | Natural phrases, grammar, vocabulary, conversation and pronunciation |
-| Writing & Translation | Paste any text for a translation and summary, or write and polish a message |
+| Writing & Translation | Paste any text for a translation and summary, or draft a reply to incoming correspondence |
 | Podcasts | Curated listening links by level and subject |
 | Reading | Publisher links and downloadable original practice texts |
 | Phrasebook | Saved expressions |
