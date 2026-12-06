@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2
+
+- Use one homepage headline and 36 realistic example placeholders, selected once per new chat without immediate repeats. Remove duplicate subtitle.
+
 ## 1.6.1
 
 - Simplify the assistant home to a heading, one short guidance sentence and the existing composer. Remove persistent example buttons.
