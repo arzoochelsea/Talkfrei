@@ -10,6 +10,7 @@ const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js',
 import {createQuota} from './src/runtime/quota.mjs';
 import {createMetrics} from './src/runtime/metrics.mjs';
 import {classifyIntent} from './src/linguistics/intent.mjs';
+import {analyzeGerman} from './src/linguistics/python.mjs';
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
 export function createServer({aiGateway=gateway,configured=Boolean(key),quota=createQuota(),metrics=createMetrics(),metricsEnabled=process.env.METRICS_ENABLED==='true'}={}){return http.createServer(async(req,res)=>{const requestId=randomUUID(), startedAt=Date.now();res.setHeader('X-Request-ID',requestId);res.once('finish',()=>{const durationMs=Date.now()-startedAt;metrics.observe(res.statusCode,durationMs);console.log(JSON.stringify({event:'http_request',requestId,method:req.method,status:res.statusCode,durationMs}))});res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
 try{const path=new URL(req.url,'http://localhost').pathname;
@@ -38,7 +39,9 @@ try{const level=['A1','A2','B1','B2','C1','C2'].includes(data.level)?data.level:
 const detailed=depth==='deep'||/explain in detail|ausführlich|step by step/i.test(message);
 const writing=/\b(email|e-mail|letter|anschreiben|brief|message|whatsapp)\b/i.test(message);
 const hint=classifyIntent(message);
-const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth)+(hint==='unknown'?'':' Routing hint (verify against context): '+hint+'.');
+const structure=!documentMode&&!drafting&&hint==='correction'?await analyzeGerman(message):null;
+const structuralHint=structure?.findings.some(x=>x.code==='SUBORDINATE_VERB_POSITION')?' Heuristic check flagged possible subordinate-clause verb placement. Verify independently; do not treat as proof.':'';
+const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth)+(hint==='unknown'?'':' Routing hint (verify against context): '+hint+'.')+structuralHint;
 const userContent=documentMode?JSON.stringify({source:message}):drafting?draftInput(message,data.draft):message;
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';
