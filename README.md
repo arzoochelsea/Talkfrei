@@ -86,3 +86,5 @@ The Python clause-graph analyzer generates token spans, heuristic clause relatio
 ## Offline linguistic retrieval
 
 A dependency-free Python BM25 index ranks original teaching notes by query relevance. The optional Python bridge retrieves relevant notes for grammar, vocabulary and correction requests; the AI is instructed to verify relevance and exceptions. The corpus is small and machine-authored, not independently reviewed. Run `python linguistics/evaluate.py` for authored retrieval regression results, not a language-accuracy claim. The same code operates without a cloud model.
+
+The hybrid retrieval engine additionally uses character-trigram similarity and personalized graph ranking, with auditable score components and conservative subject–verb agreement diagnostics. See [algorithm documentation](docs/algorithms.md) and run `python linguistics/compare_retrieval.py` for the baseline comparison.

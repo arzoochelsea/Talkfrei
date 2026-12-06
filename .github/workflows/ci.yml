@@ -27,10 +27,14 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s linguistics -v
       - run: python linguistics/evaluate.py > retrieval-results.json
+      - run: python linguistics/compare_retrieval.py > hybrid-comparison.json
+      - run: cat hybrid-comparison.json
       - uses: actions/upload-artifact@v4
         with:
           name: retrieval-regression
-          path: retrieval-results.json
+          path: |
+            retrieval-results.json
+            hybrid-comparison.json
   terraform:
     runs-on: ubuntu-latest
     defaults:

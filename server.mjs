@@ -40,7 +40,8 @@ const detailed=depth==='deep'||/explain in detail|ausführlich|step by step/i.te
 const writing=/\b(email|e-mail|letter|anschreiben|brief|message|whatsapp)\b/i.test(message);
 const hint=classifyIntent(message);
 const structure=!documentMode&&!drafting&&['correction','grammar','vocabulary'].includes(hint)?await analyzeGerman(message):null;
-const structuralHint=structure?.findings.some(x=>x.code==='SUBORDINATE_VERB_POSITION')?' Heuristic check flagged possible subordinate-clause verb placement. Verify independently; do not treat as proof.':'';
+const flags=Array.isArray(structure?.findings)?structure.findings.slice(0,5).map(({code,suggestion,explanation})=>({code,suggestion,explanation})):[];
+const structuralHint=flags.length?' Local heuristic diagnostics (verify independently, not proof): '+JSON.stringify(flags):'';
 const knowledge=Array.isArray(structure?.knowledge)?structure.knowledge.slice(0,3).map(({id,rule,examples,exceptions})=>({id,rule,examples,exceptions})):[];
 const grounding=knowledge.length?' Optional local teaching notes (not independently reviewed; check relevance and exceptions, do not claim external verification): '+JSON.stringify(knowledge):'';
 const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth)+(hint==='unknown'?'':' Routing hint (verify against context): '+hint+'.')+structuralHint+grounding;
