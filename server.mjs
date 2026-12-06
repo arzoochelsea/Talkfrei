@@ -7,11 +7,14 @@ import {createGateway} from './src/providers/gateway.mjs';
 import {randomUUID} from 'node:crypto';
 const gateway=createGateway(createGeminiProvider({key,model}));
 const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
-const counts=new Map();let total=0,day='',active=0;
+import {createQuota} from './src/runtime/quota.mjs';
+import {createMetrics} from './src/runtime/metrics.mjs';
+import {classifyIntent} from './src/linguistics/intent.mjs';
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
-export function createServer({aiGateway=gateway,configured=Boolean(key)}={}){return http.createServer(async(req,res)=>{const requestId=randomUUID(), startedAt=Date.now();res.setHeader('X-Request-ID',requestId);res.once('finish',()=>console.log(JSON.stringify({event:'http_request',requestId,method:req.method,status:res.statusCode,durationMs:Date.now()-startedAt})));res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+export function createServer({aiGateway=gateway,configured=Boolean(key),quota=createQuota(),metrics=createMetrics(),metricsEnabled=process.env.METRICS_ENABLED==='true'}={}){return http.createServer(async(req,res)=>{const requestId=randomUUID(), startedAt=Date.now();res.setHeader('X-Request-ID',requestId);res.once('finish',()=>{const durationMs=Date.now()-startedAt;metrics.observe(res.statusCode,durationMs);console.log(JSON.stringify({event:'http_request',requestId,method:req.method,status:res.statusCode,durationMs}))});res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
 try{const path=new URL(req.url,'http://localhost').pathname;
 if(req.method==='GET'&&assets[path]){const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(await readFile(new URL('./public/'+file,import.meta.url)));return}
+if(req.method==='GET'&&path==='/metrics'&&metricsEnabled){res.writeHead(200,{'Content-Type':'text/plain; version=0.0.4; charset=utf-8','Cache-Control':'no-store'});return res.end(metrics.render())}
 if(req.method==='GET'&&path==='/healthz')return json(res,200,{status:'ok'});
 if(req.method==='GET'&&path==='/api/status')return json(res,200,{live:configured});
 if(req.method!=='POST'||path!=='/api/ask')return json(res,404,{error:'Not found'});
@@ -28,14 +31,14 @@ const drafting=data.draft&&typeof data.draft==='object'&&data.mode==='Writing st
 const local=!documentMode&&!drafting&&(!Array.isArray(data.history)||!data.history.length)?curated(message,depth):null;
 if(local)return json(res,200,{answer:asText(local),response:local,source:'curated'});
 if(!configured)return json(res,503,{error:'AI is not configured. Daily expressions and selected everyday phrases remain available.'});
-const today=new Date().toISOString().slice(0,10);if(today!==day){day=today;total=0;counts.clear()}
 const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').split(',')[0].trim();
-if(total>=100||(counts.get(ip)||0)>=40||active>=4)return json(res,429,{error:'Shared AI limit reached. Try again later.'});
-total++;counts.set(ip,(counts.get(ip)||0)+1);active++;
+const release=quota.acquire(ip);
+if(!release)return json(res,429,{error:'Shared AI limit reached. Try again later.'});
 try{const level=['A1','A2','B1','B2','C1','C2'].includes(data.level)?data.level:'B1';const mode=String(data.mode||'Everyday German').slice(0,60);const history=Array.isArray(data.history)?data.history.slice(-8).filter(x=>x&&['user','model'].includes(x.role)&&typeof x.text==='string').map(x=>({role:x.role,parts:[{text:x.text.slice(0,1800)}]})):[];
 const detailed=depth==='deep'||/explain in detail|ausführlich|step by step/i.test(message);
 const writing=/\b(email|e-mail|letter|anschreiben|brief|message|whatsapp)\b/i.test(message);
-const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth);
+const hint=classifyIntent(message);
+const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth)+(hint==='unknown'?'':' Routing hint (verify against context): '+hint+'.');
 const userContent=documentMode?JSON.stringify({source:message}):drafting?draftInput(message,data.draft):message;
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';
@@ -47,7 +50,7 @@ for(let attempt=0;attempt<2;attempt++){
  if(documentMode||Date.now()-started>35000)break;
 }
 return json(res,502,{error:documentMode?'The complete translation could not be returned. Divide the text into smaller sections and try again.':lastError});
-}finally{active--}
+}finally{release()}
 }catch(e){if(!res.headersSent)json(res,e.name==='TimeoutError'?504:500,{error:e.name==='TimeoutError'?'AI took too long. Tap send to retry.':'Request failed. Please try again.'});else res.end()}
 })}
 import {pathToFileURL} from 'node:url';
