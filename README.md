@@ -2,83 +2,75 @@
 
 <img src="docs/brand.svg" alt="TalkFrei — Speak freely. Learn naturally." width="100%">
 
-**Your AI-powered German conversation and learning companion.**
+**German for real life, not just translation.**
 
-[**Launch TalkFrei →**](https://talkfreii.onrender.com/)
-
-![Node.js](https://img.shields.io/badge/Node.js-22%2B-163F35?style=flat-square&logo=node.js)
-![JavaScript](https://img.shields.io/badge/JavaScript-Web-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Gemini](https://img.shields.io/badge/Gemini-AI-4285F4?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Live-163F35?style=flat-square)
+[Open TalkFrei](https://talkfreii.onrender.com/)
 
 </div>
 
-## About TalkFrei
+## Why TalkFrei?
 
-TalkFrei is an AI-powered German communication platform designed for everyday life. Ask questions, practise conversations, explore natural expressions, write messages and improve your listening skills — all in one place.
+I wanted a simpler way to use German in everyday life: asking a question in English, understanding the difference between two German words, or replying naturally to an email without switching between several tools.
 
-From ordering coffee to navigating professional conversations, TalkFrei offers context-aware language assistance tailored to your needs and proficiency level. Learn through real situations, with the freedom to explore at your own pace.
+TalkFrei brings these tasks together in one interface. It is designed around everyday communication, with short answers by default and more detailed explanations when needed.
 
-## Explore the application
-
-| Section | Purpose |
+| Workspace | What it does |
 | --- | --- |
-| German Assistant | Everyday phrases, speaking, pronunciation, translation, grammar, vocabulary and interview practice in a single chat |
-| Writing | Compose, reply to and improve emails, WhatsApp messages and letters |
-| Legal & Documents | Full translation, plain-language summary and explicitly stated deadlines or actions |
-| Podcasts | Explore listening resources by level and topic |
-| Phrasebook | Revisit saved expressions |
-| Chat history | Reopen previous conversations on the same browser |
+| German Assistant | Natural phrases, grammar, vocabulary, conversation and pronunciation |
+| Writing & Translation | Paste any text for a translation and summary, or write and polish a message |
+| Podcasts and phrasebook | Listening resources and saved expressions |
 
-### A conversation, not just a translation
+**Example:** How do I order a coffee naturally in German?
 
-**You:** How do I order a coffee naturally in German?
+- Ich hätte gern einen Kaffee. — polite and natural
+- Einen Kaffee, bitte. — short and everyday
+- Ich nehme einen Kaffee. — when choosing from a menu
 
-**TalkFrei:**  
-- **Ich hätte gern einen Kaffee.** — polite and natural  
-- **Einen Kaffee, bitte.** — short and everyday  
-- **Ich nehme einen Kaffee.** — neutral when choosing an order  
+## How it works
 
-## Technology
+The browser uses a small Node.js API. The server validates requests, routes language tasks and checks structured responses from the configured AI provider. Common expressions can be answered locally. An optional Python module provides clause-level diagnostics and retrieves relevant teaching notes for grammar and vocabulary questions.
 
-The existing application uses Node.js, vanilla JavaScript, HTML, CSS, Gemini and browser speech recognition/synthesis. AI usage depends on provider quotas and availability. Speech support varies by browser.
+The Python component is an experiment in making explanations more consistent, not a replacement for a German teacher. Its small knowledge base is machine-authored and has not been independently reviewed.
+
+## Getting started
+
+Requires Node.js 22 or later. Set `GEMINI_API_KEY` in your server environment to enable AI responses; optionally set `GEMINI_MODEL`.
+
+```sh
+npm start
+```
+
+Open http://localhost:3000. Selected curated expressions work without an API key.
+
+For optional local language analysis, install Python 3 and set `PYTHON_ANALYSIS=true`. No additional Python packages are needed.
+
+## Development
+
+```sh
+npm run check
+npm test
+npx --yes --package typescript@5.9.3 tsc -p tsconfig.json
+python -m unittest discover -s linguistics -v
+python linguistics/compare_retrieval.py
+```
+
+The automated workflow checks the application, Python modules, container stack and Terraform configuration. The retrieval comparison is a regression exercise using authored fixtures; it is not a measurement of overall German accuracy.
+
+- [Architecture and design decisions](ARCHITECTURE.md)
+- [Language analysis and experiments](docs/algorithms.md)
+- [API contract](openapi.yaml)
+- [Optional local monitoring](docs/observability.md)
+- [Optional AWS staging example](infra/aws/README.md)
+- [Changes](CHANGELOG.md)
+
+## Privacy and limitations
+
+Conversation history and saved expressions are stored in the browser. AI requests and recent context may be sent to the configured provider; browser speech recognition may also use an external service. Do not enter sensitive information. Document summaries and translations are not legal advice. Check important answers independently.
 
 ## Project status
 
-**Live application:** https://talkfreii.onrender.com/
+The linked Render site is the existing deployed application. Version 1.3.0 is a development candidate; the optional AWS example has not been provisioned. The project keeps the existing low-cost hosting path and does not require the monitoring stack for ordinary use.
 
-The current public address has been confirmed working by the project owner. AI availability depends on the configured provider and hosting limits.
+## Licence
 
-## Run locally
-
-Requires Node.js 22+. Set `GEMINI_API_KEY` in your environment, optionally set `GEMINI_MODEL`, then run `npm start`. Open http://localhost:3000. No visitor API key is required.
-
-## Deploy on Render
-
-Use the included `render.yaml` Blueprint or create a Node web service with build command `npm install`, start command `npm start`, and an empty root directory. Set `GEMINI_API_KEY` privately in Render. The current hosted service uses `talkfreii.onrender.com`. Existing service settings and secrets should be preserved when deploying updates.
-
-## Privacy and responsible use
-
-The existing application stores conversation history and saved expressions locally in the browser. AI requests and recent conversational context may be sent to the configured cloud provider. Browser speech recognition may also use an external service. Do not enter sensitive information. AI-generated answers should be checked when accuracy matters.
-
-Podcast links point to external publishers; optional paid extras may exist.
-
----
-
-<div align="center">
-
-**Speak freely. Learn naturally.**
-
-Built for everyday communication.
-
-</div>
-
-## Engineering (1.2.0 development candidate)
-
-The native Node backend uses an injectable AI gateway, Gemini transport adapter, structured response validation, request IDs and privacy-conscious request timing logs. See [architecture](ARCHITECTURE.md), [API contract](openapi.yaml), [security](SECURITY.md), and [evaluation protocol](benchmarks/README.md).
-
-Run `npm run check` and `npm test` locally. For a container: `docker build -t talkfrei:dev .` then `docker run --rm -p 3000:3000 --env-file .env talkfrei:dev` (create the local untracked .env first). The current production deployment remains unchanged. Evaluation scenarios are unverified; no measured linguistic accuracy is claimed.
-
-## Optional Python, Grafana and AWS staging
-
-The Python clause-graph analyzer generates token spans, heuristic clause relationships and review flags independently of Gemini. Enable with `PYTHON_ANALYSIS=true` when Python 3 is installed; ordinary Render hosting remains unchanged. Run `python -m unittest discover -s linguistics -v`. For local monitoring, set `GRAFANA_ADMIN_PASSWORD` and run `docker compose up --build`; Grafana is on localhost:3001. See [AWS staging](infra/aws/README.md) for opt-in Terraform infrastructure. No AWS resources are provisioned by CI.
+[MIT](LICENSE) — Arzoo, 2026.

@@ -2,6 +2,9 @@
 import re
 import json
 import sys
+from retrieval import default_index
+from hybrid import HybridIndex
+from diagnostics import agreement
 
 TOKEN = re.compile(r"[^\W\d_]+(?:[-'][^\W\d_]+)*|\d+(?:[.,]\d+)*|[^\w\s]", re.UNICODE)
 SUB = {"weil", "dass", "obwohl", "wenn", "während", "ob", "damit", "bevor", "nachdem"}
@@ -40,7 +43,9 @@ def analyze(text):
             verb = c["finite_candidates"][0]
             if verb != c["tokens"][-1]:
                 findings.append({"code": "SUBORDINATE_VERB_POSITION", "clause": c["id"], "severity": "review", "explanation": "Check finite verb placement in this subordinate clause; exceptions exist."})
+    findings.extend(agreement(nodes, clauses))
     return {"version": "1", "tokens": nodes, "clauses": clauses, "edges": edges, "findings": findings,
+            "knowledge": HybridIndex(default_index().records).search(text),
             "summary": {"token_count": len(nodes), "clause_count": len(clauses), "subordinate_count": sum(c["kind"] == "subordinate" for c in clauses), "finding_count": len(findings)},
             "limitations": "Punctuation-based clauses and limited finite-verb lexicon; no full syntactic or grammatical validation."}
 

@@ -1,0 +1,155 @@
+[
+  {
+    "id": "DE-G01",
+    "title": "Verb-second in declarative clauses",
+    "terms": [
+      "verb position",
+      "word order",
+      "satzstellung",
+      "verbzweit",
+      "inversion",
+      "hauptsatz"
+    ],
+    "rule": "In a declarative main clause, the finite verb normally occupies the second constituent position, not necessarily the second word.",
+    "examples": [
+      "Heute fahre ich nach München.",
+      "Am Montag beginnt der Kurs."
+    ],
+    "exceptions": "Questions, imperatives and certain discourse constructions differ.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  },
+  {
+    "id": "DE-G02",
+    "title": "Subordinate clauses",
+    "terms": [
+      "weil",
+      "dass",
+      "obwohl",
+      "nebensatz",
+      "subordinate",
+      "verb final"
+    ],
+    "rule": "In standard subordinate clauses introduced by weil or dass, the finite verb usually follows the other clause constituents.",
+    "examples": [
+      "Ich bleibe zu Hause, weil ich krank bin.",
+      "Ich weiß, dass du heute arbeitest."
+    ],
+    "exceptions": "Verb clusters and colloquial weil constructions can differ.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  },
+  {
+    "id": "DE-G03",
+    "title": "Two-way prepositions",
+    "terms": [
+      "wechselpräposition",
+      "accusative",
+      "dative",
+      "akkusativ",
+      "dativ",
+      "wohin",
+      "wo",
+      "two-way"
+    ],
+    "rule": "With spatial two-way prepositions, a location normally takes dative; a directed change of location normally takes accusative.",
+    "examples": [
+      "Das Buch liegt auf dem Tisch.",
+      "Ich lege das Buch auf den Tisch."
+    ],
+    "exceptions": "Fixed expressions and non-spatial meanings require separate analysis.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  },
+  {
+    "id": "DE-G04",
+    "title": "Perfect tense auxiliaries",
+    "terms": [
+      "perfekt",
+      "haben",
+      "sein",
+      "auxiliary",
+      "past participle",
+      "partizip",
+      "umgezogen"
+    ],
+    "rule": "Many verbs take haben in the perfect; common intransitive verbs expressing change of place or state take sein.",
+    "examples": [
+      "Ich bin nach Hause gegangen.",
+      "Ich habe gestern gearbeitet.",
+      "Ich bin umgezogen."
+    ],
+    "exceptions": "Transitivity, lexical meaning and regional usage may affect the auxiliary.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  },
+  {
+    "id": "DE-G05",
+    "title": "Separable verbs",
+    "terms": [
+      "trennbar",
+      "separable",
+      "aufstehen",
+      "anrufen",
+      "umziehen"
+    ],
+    "rule": "In a declarative main clause, the stressed separable prefix typically appears at the end of the verbal bracket.",
+    "examples": [
+      "Ich stehe um sieben Uhr auf.",
+      "Ich rufe dich morgen an."
+    ],
+    "exceptions": "Infinitive and subordinate-clause placement differ.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  },
+  {
+    "id": "DE-G06",
+    "title": "Formal address",
+    "terms": [
+      "formal",
+      "informal",
+      "register",
+      "sie",
+      "du",
+      "höflich",
+      "polite"
+    ],
+    "rule": "Formal Sie uses third-person plural verb forms; informal du uses second-person singular forms.",
+    "examples": [
+      "Können Sie mir helfen?",
+      "Kannst du mir helfen?"
+    ],
+    "exceptions": "Politeness and form of address are distinct; a neutral request need not contain either pronoun.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  },
+  {
+    "id": "DE-G07",
+    "title": "Since and ago",
+    "terms": [
+      "seit",
+      "vor",
+      "since",
+      "ago"
+    ],
+    "rule": "Seit describes an interval continuing to a reference time; vor locates an event before that time.",
+    "examples": [
+      "Ich wohne seit zwei Jahren hier.",
+      "Ich bin vor zwei Jahren umgezogen."
+    ],
+    "exceptions": "Tense and temporal interpretation depend on context.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  },
+  {
+    "id": "DE-G08",
+    "title": "Negation",
+    "terms": [
+      "nicht",
+      "kein",
+      "negation",
+      "negative",
+      "verneinung"
+    ],
+    "rule": "Kein typically negates an indefinite noun phrase; nicht negates other constituents or propositions.",
+    "examples": [
+      "Ich habe kein Auto.",
+      "Ich komme heute nicht."
+    ],
+    "exceptions": "Contrastive negation can change the placement of nicht.",
+    "provenance": "Original explanatory material; machine-authored, not independently reviewed"
+  }
+]
