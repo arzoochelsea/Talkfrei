@@ -20,7 +20,7 @@ TalkFrei brings these tasks together in one interface. It is designed around eve
 | Writing & Translation | Paste any text for a translation and summary, or draft a reply to incoming correspondence |
 | Podcasts | Curated listening links by level and subject |
 | Reading | Publisher links and downloadable original practice texts |
-| Vocabulary | Daily words, level and topic filters, examples and pronunciation |
+| Vocabulary | Daily words, level and topic filters, selected examples and pronunciation |
 | Phrasebook | Saved expressions |
 
 **Example:** How do I order a coffee naturally in German?
@@ -76,7 +76,7 @@ Conversation history and saved expressions are stored in the browser. AI request
 
 ## Project status
 
-The linked Render site is the existing deployed application. Version 1.5.0 adds vocabulary and first-use guidance; the optional AWS example has not been provisioned. The project keeps the existing low-cost hosting path and does not require the monitoring stack for ordinary use.
+The linked Render site is the existing deployed application. Version 1.6.0 expands the vocabulary library to 1,062 entries; the optional AWS example has not been provisioned. The project keeps the existing low-cost hosting path and does not require the monitoring stack for ordinary use.
 
 ## Licence
 

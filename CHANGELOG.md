@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.1
+
+- Simplify the assistant home to a heading, one short guidance sentence and the existing composer. Remove persistent example buttons.
+
+## 1.6.0
+
+- Expand the vocabulary library to 1,062 distinct entries, preserving all 240 original example sentences.
+- New entries provide bilingual glossary meanings; examples appear only where available.
+- Retain daily rotation, search, topic filters and pronunciation.
+
 ## 1.5.0
 
 - Add 240 original AI-assisted vocabulary entries with estimated A1–C2 levels, English meanings and German examples.
