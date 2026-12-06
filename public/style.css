@@ -24,3 +24,5 @@ nav{margin:12px 0;gap:4px}nav button{font-size:14px;padding:12px 10px;min-height
 .learningAnswer{font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--side)}
 
 #reading .podcast details{margin:12px 0}#reading .podcast summary{cursor:pointer;font-weight:650}#reading .podcast h3{font-size:14px;margin:12px 0 4px}#reading .readingBody{color:var(--ink);line-height:1.75}#reading .podcast button{margin-top:8px;min-height:44px}#reading .filters{flex-wrap:wrap}
+
+#replyOptions{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}.replyLanguageLabel{display:flex;align-items:center;gap:10px;font-size:13px}#generateReply{background:var(--accent);color:white;border:0;min-height:44px;font-weight:650}
