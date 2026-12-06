@@ -3,19 +3,19 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('talkfrei-'+k))??d
 const save=(k,v)=>{try{localStorage.setItem('talkfrei-'+k,JSON.stringify(v))}catch{}};
 const readArray=k=>{const x=read(k,[]);return Array.isArray(x)?x.filter(Boolean):[]};
 const newSession=()=>typeof globalThis.crypto?.randomUUID==='function'?globalThis.crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-const modes=['German Assistant','Writing','Legal & Documents','Podcasts','Phrasebook'];
-const destinations={'German Assistant':'chat','Writing':'writing','Legal & Documents':'legal','Podcasts':'library','Phrasebook':'book'};
-const normalizeMode=m=>m==='Podcast Library'?'Podcasts':modes.includes(m)?m:'German Assistant';
+const modes=['German Assistant','Writing & Translation','Podcasts','Phrasebook'];
+const destinations={'German Assistant':'chat','Writing & Translation':'writing','Podcasts':'library','Phrasebook':'book'};
+const normalizeMode=m=>m==='Podcast Library'?'Podcasts':['Writing','Legal & Documents'].includes(m)?'Writing & Translation':modes.includes(m)?m:'German Assistant';
 let mode=modes[0],turns=[],archive=readArray('history'),saved=readArray('saved'),session=newSession(),busy=false,record=null;
 const el=(tag,t='',cls='')=>{const n=document.createElement(tag);n.textContent=t;n.className=cls;return n};
 const button=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b};
 const note=t=>$('notice').textContent=t;
 function persist(){if(!turns.length)return;archive=[{id:session,mode,turns:turns.slice(-40)},...archive.filter(x=>x.id!==session)].slice(0,100);save('history',archive);history()}
 function history(){$('history').replaceChildren();for(const x of archive){const b=button(x.turns[0]?.text.slice(0,55)||x.mode,()=>{if(busy||record)return;persist();session=x.id;mode=modes[0];turns=x.turns.slice();page('chat');draw()});b.className='historyitem';$('history').append(b)}}
-function page(id){document.body.classList.remove('navOpen');$('menu').setAttribute('aria-expanded','false');for(const x of ['chat','library','book','writing','legal'])$(x).hidden=x!==id;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.destination===id));if(id==='library')podcasts();if(id==='book')book()}
+function page(id){document.body.classList.remove('navOpen');$('menu').setAttribute('aria-expanded','false');for(const x of ['chat','library','book','writing'])$(x).hidden=x!==id;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.destination===id));if(id==='library')podcasts();if(id==='book')book()}
 function start(m=modes[0]){if(busy||record)return;const destination=normalizeMode(m);if(destination!==modes[0]){persist();page(destinations[destination]);return}persist();mode=modes[0];session=newSession();turns=[];page('chat');draw();note('');}
 const icons={"daily":"<path d=\"M20 11a8 8 0 0 1-8 8H8l-5 3 2-6a8 8 0 1 1 15-5z\"/>","learn":"<path d=\"m2 8 10-5 10 5-10 5zM6 10v6q6 5 12 0v-6\"/>","speak":"<path d=\"M3 10v4M7 6v12M12 3v18M17 7v10M21 10v4\"/>","write":"<path d=\"m4 20 4-1L20 7l-4-4L4 15zM13 6l4 4\"/>","work":"<rect x=\"3\" y=\"7\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M8 7V4h8v3M3 13h18\"/>","listen":"<path d=\"M3 13v-2a9 9 0 0 1 18 0v2\"/><rect x=\"3\" y=\"12\" width=\"5\" height=\"8\" rx=\"2\"/><rect x=\"16\" y=\"12\" width=\"5\" height=\"8\" rx=\"2\"/>","book":"<path d=\"M12 5Q7 1 2 4v15q5-3 10 1 5-4 10-1V4q-5-3-10 1v15\"/>","mic":"<rect x=\"9\" y=\"3\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6\"/>","check":"<path d=\"m5 12 4 4 10-10\"/>"};function svg(k){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 24 24');n.setAttribute('aria-hidden','true');n.innerHTML=icons[k];return n}
-const details=[['daily','Ask, speak, translate and learn.'],['write','Emails, messages and letters.'],['book','Translate and understand documents.'],['listen','German listening practice.'],['book','Saved German phrases.']];
+const details=[['daily','Ask, speak, translate and learn.'],['write','Translate, summarize or write any text.'],['listen','German listening practice.'],['book','Saved German phrases.']];
 for(const [i,m] of modes.entries()){const btn=button(m,()=>start(m));btn.dataset.destination=destinations[m];btn.prepend(svg(details[i][0]));$('nav').append(btn)}
 $('new').onclick=()=>start();$('mic').replaceChildren(svg('mic'));$('menu').onclick=()=>{const open=document.body.classList.toggle('navOpen');$('menu').setAttribute('aria-expanded',String(open))};$('openSettings').onclick=()=> $('settingsDialog').showModal();$('closeSettings').onclick=()=> $('settingsDialog').close();
 const prompts={'German Assistant':[]};
@@ -40,34 +40,53 @@ for(const topic of [...new Set(shows.map(x=>x[2]))])$('topic').append(el('option
 for(const id of ['level','language','depth']){$(id).value=read(id,$(id).value);$(id).onchange=()=>save(id,$(id).value)}
 $('autoSpeak').checked=read('autoSpeak',true);$('autoSpeak').onchange=()=>save('autoSpeak',$('autoSpeak').checked);document.body.classList.toggle('dark',read('dark',false));$('theme').onclick=()=>save('dark',document.body.classList.toggle('dark'));history();start();fetch('/api/status',{cache:'no-store'}).then(r=>r.json()).then(d=>$('status').textContent=d.live?'AI configured':'AI setup required').catch(()=>$('status').textContent='Offline');
 
-let drafting=false,lastDraft=null;
-$('draftAction').onchange=()=>{$('draftContext').placeholder={reply:'Paste the message you received…',compose:'Describe what you want to write…',polish:'Paste your draft…'}[$('draftAction').value]};
-$('draftForm').onsubmit=async ev=>{
- ev.preventDefault();if(drafting)return;
- const context=$('draftContext').value.trim(),intent=$('draftIntent').value.trim();if(!context)return;
- const options={action:$('draftAction').value,channel:$('draftChannel').value,tone:$('draftTone').value,language:$('draftLanguage').value,intent};
- await generateWriting(context,options);
-};
-async function generateWriting(context,options){
- if(drafting)return;drafting=true;$('generateDraft').disabled=true;$('draftStatus').textContent='Writing your draft…';
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
- try{
- const r=await fetch('/api/ask',{method:'POST',cache:'no-store',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({message:context,mode:'Writing studio',depth:'explain',level:$('level').value,draft:options})});
- let data;try{data=await r.json()}catch{throw Error('Server unavailable. Try again.')}
- if(!r.ok)throw Error(data.error||'Unable to generate a draft.');
- const draft=data.response;if(!draft||!draft.body)throw Error('No draft returned.');
- const card=el('div','','draftOutput');card.append(el('div',options.channel==='letter'?'LETTER DRAFT':draft.intent==='email'?'EMAIL DRAFT':'MESSAGE DRAFT','register'));
- const editor=el('textarea','','draftEditor');editor.value=draft.body;editor.rows=Math.min(18,Math.max(4,draft.body.split('\n').length+2));editor.setAttribute('aria-label','Editable draft');card.append(editor);
- const actions=el('div','','draftTools');actions.append(button('Copy draft',async()=>{try{await navigator.clipboard.writeText(editor.value);$('draftStatus').textContent='Copied.'}catch{editor.focus();editor.select();$('draftStatus').textContent='Select and copy the draft manually.'}}));
- actions.append(button('Shorter',()=>generateWriting(editor.value,{...options,action:'polish',intent:'Make this shorter while preserving all important facts.'})),button('More natural',()=>generateWriting(editor.value,{...options,action:'polish',intent:'Make this sound more natural; preserve all facts and the existing tone.'})));card.append(actions);
- if(draft.note){const details=el('details','','answerNote');details.append(el('summary','Language or context note'),el('p',draft.note));card.append(details)}
- $('draftResult').replaceChildren(card);$('draftStatus').textContent='';card.scrollIntoView({block:'nearest',behavior:'smooth'});
- }catch(err){$('draftStatus').textContent=err.name==='AbortError'?'Request timed out. Try again.':err.message}
- finally{clearTimeout(timer);drafting=false;$('generateDraft').disabled=false}
-}
 
-let legalBusy=false;
-$('legalInput').oninput=()=>{$('legalCount').textContent=$('legalInput').value.length.toLocaleString('en-US')+' / 16,000 characters'};
-function legalPanel(title,content){const panel=el('article','','legalPanel');panel.append(el('h2',title),el('div',content,'legalText'));const copy=button('Copy',async()=>{try{await navigator.clipboard.writeText(content);$('legalStatus').textContent='Copied.'}catch{$('legalStatus').textContent='Select the text to copy manually.'}});panel.append(copy);return panel}
-$('legalForm').onsubmit=async ev=>{ev.preventDefault();if(legalBusy)return;const message=$('legalInput').value.trim();if(!message)return;legalBusy=true;$('analyzeLegal').disabled=true;$('legalResult').replaceChildren();$('legalStatus').textContent='Translating the complete text and preparing a summary…';const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),125000);
-try{const r=await fetch('/api/ask',{method:'POST',cache:'no-store',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({message,mode:'Legal documents',depth:'deep',document:{language:$('legalLanguage').value}})});let d;try{d=await r.json()}catch{throw Error('Server unavailable. Try again.')}if(!r.ok)throw Error(d.error||'Document processing failed.');const result=d.document;if(!result?.translation||!result?.summary)throw Error('Incomplete document response.');$('legalResult').append(legalPanel('1. Full translation',result.translation),legalPanel('2. Plain-language summary',result.summary));if(result.actions.length){const p=el('article','','legalPanel');p.append(el('h2','Important dates & actions'));const list=el('ul');for(const action of result.actions)list.append(el('li',action));p.append(list);$('legalResult').append(p)}if(result.uncertainties.length){const p=el('article','','legalPanel');p.append(el('h2','Points to verify'));const list=el('ul');for(const u of result.uncertainties)list.append(el('li',u));p.append(list);$('legalResult').append(p)}$('legalResult').append(el('p','AI-generated translation and summary. Compare with the original before signing, paying or acting on a deadline.','fine'));$('legalStatus').textContent='';$('legalResult').scrollIntoView({block:'start',behavior:'smooth'})}catch(err){$('legalStatus').textContent=err.name==='AbortError'?'Processing timed out. Try a shorter section.':err.message}finally{clearTimeout(timer);legalBusy=false;$('analyzeLegal').disabled=false}};
+let textBusy=false;
+const textInput=$('textInput'),textLanguage=$('textLanguage');
+let languageChosen=false;
+textLanguage.onchange=()=>{languageChosen=true};
+textInput.oninput=()=>{
+ $('textCount').textContent=textInput.value.length.toLocaleString('en-US')+' / 16,000';
+ if(!languageChosen){
+  const words=textInput.value.toLowerCase().match(/[\p{L}]+/gu)||[];
+  const de=new Set(['der','die','das','und','ist','ich','sie','mit','für','nicht','bitte','ihre','wir','den']);
+  const en=new Set(['the','and','is','you','your','with','for','please','not','we','have','would']);
+  const score=words.reduce((sum,w)=>sum+(de.has(w)?1:en.has(w)?-1:0),0);
+  textLanguage.value=score<0?'de':'en';
+ }
+};
+function textPanel(title,content,editable=false){
+ const panel=el('article','','legalPanel');panel.append(el('h2',title));
+ let editor;
+ if(editable){editor=el('textarea','','draftEditor');editor.value=content;editor.rows=Math.min(18,Math.max(4,content.split('\n').length+2));editor.setAttribute('aria-label','Editable message');panel.append(editor)}
+ else panel.append(el('div',content,'legalText'));
+ panel.append(button('Copy',async()=>{try{await navigator.clipboard.writeText(editor?editor.value:content);$('textStatus').textContent='Copied.'}catch{$('textStatus').textContent='Select the text to copy manually.'}}));return panel
+}
+async function processText(writing){
+ if(textBusy)return;
+ const message=textInput.value.trim();if(!message){textInput.focus();$('textStatus').textContent='Enter or paste some text first.';return}
+ if(writing&&message.length>6000){$('textStatus').textContent='For writing, use up to 6,000 characters.';return}
+ textBusy=true;$('translateText').disabled=$('writeText').disabled=true;textInput.readOnly=true;textLanguage.disabled=true;
+ $('textStatus').textContent=writing?'Preparing your message…':'Translating and summarizing…';$('textResult').replaceChildren();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),125000);
+ try{
+ const payload=writing?{message,mode:'Writing studio',depth:'explain',level:$('level').value,draft:{action:'compose',channel:'auto',tone:'auto',language:textLanguage.value}}:{message,mode:'Legal documents',depth:'deep',document:{language:textLanguage.value}};
+ const r=await fetch('/api/ask',{method:'POST',cache:'no-store',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ let d;try{d=await r.json()}catch{throw Error('Server unavailable. Try again.')}
+ if(!r.ok)throw Error(d.error||'Unable to process the text.');
+ if(writing){if(!d.response?.body)throw Error('No message returned.');$('textResult').append(textPanel('Your message',d.response.body,true))}
+ else{
+ const result=d.document;if(!result?.translation||!result?.summary)throw Error('Incomplete translation. Try a shorter section.');
+ $('textResult').append(textPanel('Translation',result.translation),textPanel('Summary',result.summary));
+ for(const [title,items] of [['Important dates & actions',result.actions],['Points to verify',result.uncertainties]]){
+ if(!Array.isArray(items)||!items.length)continue;
+ const panel=el('details','','legalPanel');panel.open=title==='Important dates & actions';panel.append(el('summary',title));const list=el('ul');for(const item of items)list.append(el('li',item));panel.append(list);$('textResult').append(panel);
+ }
+ $('textResult').append(el('p','Check important details against the original before acting.','fine'));
+ }
+ $('textStatus').textContent='';if(!$('writing').hidden)$('textResult').scrollIntoView({block:'start',behavior:'smooth'});
+ }catch(err){$('textStatus').textContent=err.name==='AbortError'?'Processing timed out. Try a shorter section.':err.message}
+ finally{clearTimeout(timer);textBusy=false;$('translateText').disabled=$('writeText').disabled=false;textInput.readOnly=false;textLanguage.disabled=false}
+}
+$('textForm').onsubmit=e=>{e.preventDefault();processText(false)};
+$('writeText').onclick=()=>processText(true);

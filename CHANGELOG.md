@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 — development candidate
+
+- Merge writing and document translation into one text workspace.
+- Remove format, action and tone selectors; retain a single output-language choice and editable message output.
+- Preserve full translation, summary and explicit document actions using the existing API.
+
 ## 1.3.0 — development candidate
 
 - Consolidate documentation around everyday German communication and the small core application.
