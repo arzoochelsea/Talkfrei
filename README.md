@@ -18,7 +18,9 @@ TalkFrei brings these tasks together in one interface. It is designed around eve
 | --- | --- |
 | German Assistant | Natural phrases, grammar, vocabulary, conversation and pronunciation |
 | Writing & Translation | Paste any text for a translation and summary, or write and polish a message |
-| Podcasts and phrasebook | Listening resources and saved expressions |
+| Podcasts | Curated listening links by level and subject |
+| Reading | Publisher links and downloadable original practice texts |
+| Phrasebook | Saved expressions |
 
 **Example:** How do I order a coffee naturally in German?
 
@@ -63,13 +65,17 @@ The automated workflow checks the application, Python modules, container stack a
 - [Optional AWS staging example](infra/aws/README.md)
 - [Changes](CHANGELOG.md)
 
+## Reading and listening resources
+
+Publisher content is linked, not copied. The included original AI-assisted German practice texts have suggested CEFR levels and can be downloaded as UTF-8 text files for offline reading; they are not independently language-reviewed. External availability and free access may change.
+
 ## Privacy and limitations
 
 Conversation history and saved expressions are stored in the browser. AI requests and recent context may be sent to the configured provider; browser speech recognition may also use an external service. Do not enter sensitive information. Document summaries and translations are not legal advice. Check important answers independently.
 
 ## Project status
 
-The linked Render site is the existing deployed application. Version 1.3.0 is a development candidate; the optional AWS example has not been provisioned. The project keeps the existing low-cost hosting path and does not require the monitoring stack for ordinary use.
+The linked Render site is the existing deployed application. Version 1.4.0 adds a reading library; the optional AWS example has not been provisioned. The project keeps the existing low-cost hosting path and does not require the monitoring stack for ordinary use.
 
 ## Licence
 
