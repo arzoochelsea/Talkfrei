@@ -34,7 +34,7 @@ if(!configured)return json(res,503,{error:'AI is not configured. Daily expressio
 const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').split(',')[0].trim();
 const release=quota.acquire(ip);
 if(!release)return json(res,429,{error:'Shared AI limit reached. Try again later.'});
-try{const level=['A1','A2','B1','B2','C1','C2'].includes(data.level)?data.level:'B1';const mode=String(data.mode||'Everyday German').slice(0,60);const history=Array.isArray(data.history)?data.history.slice(-8).filter(x=>x&&['user','model'].includes(x.role)&&typeof x.text==='string').map(x=>({role:x.role,parts:[{text:x.text.slice(0,1800)}]})):[];
+try{const level=['A1','A2','B1','B2','C1','C2'].includes(data.level)?data.level:'B1';const mode=String(data.mode||'Everyday German').slice(0,60);const history=Array.isArray(data.history)?data.history.slice(-8).filter(x=>x&&['user','model'].includes(x.role)&&typeof x.text==='string').map(x=>({role:x.role==='model'?'assistant':'user',text:x.text.slice(0,1800)})):[];
 const detailed=depth==='deep'||/explain in detail|ausführlich|step by step/i.test(message);
 const writing=/\b(email|e-mail|letter|anschreiben|brief|message|whatsapp)\b/i.test(message);
 const hint=classifyIntent(message);
@@ -43,10 +43,10 @@ const userContent=documentMode?JSON.stringify({source:message}):drafting?draftIn
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';
 for(let attempt=0;attempt<2;attempt++){
- const response=await aiGateway.generate({system:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':''),contents:[...(drafting||documentMode?[]:history),{role:'user',parts:[{text:userContent}]}],generationConfig:{responseMimeType:'application/json',responseSchema:documentMode?documentSchema:schema,maxOutputTokens:documentMode?16000:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2},timeoutMs:documentMode?60000:depth==='quick'?25000:40000});
+ const response=await aiGateway.generate({system:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':''),messages:[...(drafting||documentMode?[]:history),{role:'user',text:userContent}],schema:documentMode?documentSchema:schema,maxOutputTokens:documentMode?16000:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2,timeoutMs:documentMode?60000:depth==='quick'?25000:40000});
  if(!response.ok)return json(res,response.status===429?429:502,{error:'AI provider unavailable ('+response.status+'). Please try again later.'});
- const out=await response.json();const candidate=out.candidates?.[0];const raw=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
- try{if(candidate?.finishReason!=='STOP')throw Error('Incomplete response');if(documentMode)return json(res,200,{document:validateDocument(JSON.parse(raw))});const value=validate(JSON.parse(raw));if(drafting&&(!['email','message'].includes(value.intent)||!value.body))throw Error('Invalid writing draft');return json(res,200,{answer:asText(value),response:value,source:'ai',elapsedMs:Date.now()-started})}catch{lastError='The AI could not produce a reliable structured answer. Please rephrase or try again.'}
+ const raw=response.text;
+ try{if(!response.complete)throw Error('Incomplete response');if(documentMode)return json(res,200,{document:validateDocument(JSON.parse(raw))});const value=validate(JSON.parse(raw));if(drafting&&(!['email','message'].includes(value.intent)||!value.body))throw Error('Invalid writing draft');return json(res,200,{answer:asText(value),response:value,source:'ai',elapsedMs:Date.now()-started})}catch{lastError='The AI could not produce a reliable structured answer. Please rephrase or try again.'}
  if(documentMode||Date.now()-started>35000)break;
 }
 return json(res,502,{error:documentMode?'The complete translation could not be returned. Divide the text into smaller sections and try again.':lastError});
