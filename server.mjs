@@ -2,12 +2,17 @@ import {schema,validate,asText,curated,prompt,draftPrompt,draftInput,documentSch
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 const key=(process.env.GEMINI_API_KEY||'').trim(),model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
+import {createGeminiProvider} from './src/providers/gemini.mjs';
+import {createGateway} from './src/providers/gateway.mjs';
+import {randomUUID} from 'node:crypto';
+const gateway=createGateway(createGeminiProvider({key,model}));
 const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
 const counts=new Map();let total=0,day='',active=0;
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
-http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+export const server=http.createServer(async(req,res)=>{const requestId=randomUUID(), startedAt=Date.now();res.setHeader('X-Request-ID',requestId);res.once('finish',()=>console.log(JSON.stringify({event:'http_request',requestId,method:req.method,status:res.statusCode,durationMs:Date.now()-startedAt})));res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
 try{const path=new URL(req.url,'http://localhost').pathname;
 if(req.method==='GET'&&assets[path]){const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(await readFile(new URL('./public/'+file,import.meta.url)));return}
+if(req.method==='GET'&&path==='/healthz')return json(res,200,{status:'ok'});
 if(req.method==='GET'&&path==='/api/status')return json(res,200,{live:Boolean(key)});
 if(req.method!=='POST'||path!=='/api/ask')return json(res,404,{error:'Not found'});
 
@@ -15,6 +20,7 @@ if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin)}catch{r
 if(!String(req.headers['content-type']).startsWith('application/json'))return json(res,415,{error:'JSON required'});
 let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>100000)return json(res,413,{error:'Message too large'})}
 let data;try{data=JSON.parse(body)}catch{return json(res,400,{error:'Invalid JSON'})}
+if(!data||typeof data!=='object'||Array.isArray(data))return json(res,400,{error:'JSON object required'});
 const documentMode=data.mode==='Legal documents'&&data.document&&typeof data.document==='object';
 const message=typeof data.message==='string'?data.message.trim():'';const maxLength=documentMode?16000:6000;if(!message||message.length>maxLength)return json(res,400,{error:'Enter text up to '+maxLength+' characters.'});
 const depth=['quick','explain','deep'].includes(data.depth)?data.depth:'quick';
@@ -34,7 +40,7 @@ const userContent=documentMode?JSON.stringify({source:message}):drafting?draftIn
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';
 for(let attempt=0;attempt<2;attempt++){
- const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':'')}]},contents:[...(drafting||documentMode?[]:history),{role:'user',parts:[{text:userContent}]}],generationConfig:{responseMimeType:'application/json',responseSchema:documentMode?documentSchema:schema,maxOutputTokens:documentMode?16000:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2}}),signal:AbortSignal.timeout(documentMode?60000:depth==='quick'?25000:40000)});
+ const response=await gateway.generate({system:system+(attempt?' Return valid complete JSON; avoid unsupported expressions.':''),contents:[...(drafting||documentMode?[]:history),{role:'user',parts:[{text:userContent}]}],generationConfig:{responseMimeType:'application/json',responseSchema:documentMode?documentSchema:schema,maxOutputTokens:documentMode?16000:drafting||detailed||writing?3500:depth==='explain'?2000:1100,temperature:0.2},timeoutMs:documentMode?60000:depth==='quick'?25000:40000});
  if(!response.ok)return json(res,response.status===429?429:502,{error:'AI provider unavailable ('+response.status+'). Please try again later.'});
  const out=await response.json();const candidate=out.candidates?.[0];const raw=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
  try{if(candidate?.finishReason!=='STOP')throw Error('Incomplete response');if(documentMode)return json(res,200,{document:validateDocument(JSON.parse(raw))});const value=validate(JSON.parse(raw));if(drafting&&(!['email','message'].includes(value.intent)||!value.body))throw Error('Invalid writing draft');return json(res,200,{answer:asText(value),response:value,source:'ai',elapsedMs:Date.now()-started})}catch{lastError='The AI could not produce a reliable structured answer. Please rephrase or try again.'}

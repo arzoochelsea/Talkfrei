@@ -1,6 +1,6 @@
 {
   "name": "talkfrei",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check public/app.js && node --check engine.mjs",
+    "check": "node --check server.mjs && node --check public/app.js && node --check engine.mjs && node --check src/providers/gemini.mjs && node --check src/providers/gateway.mjs",
     "test": "node --test"
   }
 }
