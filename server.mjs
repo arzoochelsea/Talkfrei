@@ -6,7 +6,7 @@ import {createGeminiProvider} from './src/providers/gemini.mjs';
 import {createGateway} from './src/providers/gateway.mjs';
 import {randomUUID} from 'node:crypto';
 const gateway=createGateway(createGeminiProvider({key,model}));
-const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
+const assets={'/vocabulary.mjs':['vocabulary.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
 import {createQuota} from './src/runtime/quota.mjs';
 import {createMetrics} from './src/runtime/metrics.mjs';
 import {classifyIntent} from './src/linguistics/intent.mjs';

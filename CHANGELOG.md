@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Add 240 original AI-assisted vocabulary entries with estimated A1–C2 levels, English meanings and German examples.
+- Add rotating daily practice, search, topic filters, pronunciation and phrasebook saving.
+- Add short first-use guidance and editable example prompts to the assistant home.
+
 ## 1.4.1
 
 - Replace generic writing action with a reply workflow: optional reply instruction, independent reply language (German by default), editable suggested reply.
