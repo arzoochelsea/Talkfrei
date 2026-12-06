@@ -1,8 +1,12 @@
 <div align="center">
 
-<img src="docs/brand.svg" alt="TalkFrei — Speak freely. Learn naturally." width="100%">
+<img src="docs/mascot.svg" alt="Frei, a little green speech bubble with a leaf and a smile" width="132">
+
+# TalkFrei
 
 **German for real life, not just translation.**
+
+A little more confidence with every conversation.
 
 [Open TalkFrei](https://talkfreii.onrender.com/)
 
@@ -76,7 +80,7 @@ Conversation history and saved expressions are stored in the browser. AI request
 
 ## Project status
 
-The linked Render site is the existing deployed application. Version 1.6.0 expands the vocabulary library to 1,062 entries; the optional AWS example has not been provisioned. The project keeps the existing low-cost hosting path and does not require the monitoring stack for ordinary use.
+The linked Render site is the existing deployed application. Version 1.6.1 includes 1,062 vocabulary entries and a minimal assistant homepage; the optional AWS example has not been provisioned. The project keeps the existing low-cost hosting path and does not require the monitoring stack for ordinary use.
 
 ## Licence
 
