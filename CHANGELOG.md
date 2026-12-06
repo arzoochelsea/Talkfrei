@@ -1,11 +1,18 @@
 # Changelog
 
+## 1.3.0 — development candidate
+
+- Consolidate documentation around everyday German communication and the small core application.
+- Make experimental graph ranking opt-in; use BM25 with character matching by default when Python analysis is enabled.
+- Add regression coverage for experimental ranking selection.
+- Clarify the optional nature of monitoring and AWS staging.
+
 ## 1.2.0 — development candidate
 
-- Extract Gemini transport and injectable gateway.
-- Reject non-object request bodies.
-- Add request IDs, latency logs and liveness endpoint.
-- Add non-root Docker configuration and mocked provider/API tests.
-- Recover 100 unverified evaluation scenarios from the legacy application.
+- Extract the AI provider contract and Gemini adapter.
+- Add request validation, per-process quotas, structured logs and metrics.
+- Add Python clause diagnostics and local knowledge retrieval.
+- Add Docker, local Prometheus/Grafana and an AWS Terraform staging example.
+- Add unit, integration and retrieval regression checks.
 
-Not released or deployed.
+Neither development candidate has been deployed to the existing Render service.

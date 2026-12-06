@@ -1,6 +1,6 @@
 {
   "name": "talkfrei",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check public/app.js && node --check engine.mjs && node --check src/providers/gemini.mjs && node --check src/providers/gateway.mjs && node --check src/runtime/quota.mjs && node --check src/runtime/metrics.mjs && node --check src/linguistics/intent.mjs",
+    "check": "node --check server.mjs && node --check public/app.js && node --check engine.mjs && node --check src/providers/gemini.mjs && node --check src/providers/gateway.mjs && node --check src/runtime/quota.mjs && node --check src/runtime/metrics.mjs && node --check src/linguistics/intent.mjs && node --check src/linguistics/python.mjs",
     "test": "node --test",
     "typecheck": "tsc -p tsconfig.json",
     "evaluate": "node benchmarks/run.mjs"

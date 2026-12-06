@@ -17,8 +17,10 @@ def evaluate(index,cases):
 if __name__=="__main__":
     base=default_index()
     hybrid=HybridIndex(base.records)
+    graph=HybridIndex(base.records,graph_ranking=True)
     print(json.dumps({"protocol":"development fixtures; aliases explicitly designed for EXTRA; no independent accuracy claim",
                       "original_cases":len(CASES),"challenge_cases":len(EXTRA),
                       "baseline_original":evaluate(base,CASES),"hybrid_original":evaluate(hybrid,CASES),
-                      "baseline_challenge":evaluate(base,EXTRA),"hybrid_challenge":evaluate(hybrid,EXTRA)},indent=2))
+                      "baseline_challenge":evaluate(base,EXTRA),"hybrid_challenge":evaluate(hybrid,EXTRA),
+                      "graph_original":evaluate(graph,CASES),"graph_challenge":evaluate(graph,EXTRA)},indent=2))
     if evaluate(hybrid,CASES)["top1"]<evaluate(base,CASES)["top1"]:raise SystemExit(1)

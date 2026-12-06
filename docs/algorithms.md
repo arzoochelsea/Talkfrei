@@ -1,5 +1,9 @@
-# Linguistic algorithms
+# Language analysis and retrieval experiments
 
-Hybrid retrieval combines BM25 lexical relevance, character-trigram cosine similarity, and personalized PageRank over explicit grammar-topic relationships. Only candidates supported by lexical or thresholded character evidence are returned. The graph is manually defined and small; it is not a learned semantic graph. Scores are ranking signals, not confidence probabilities. The grammar analyzer additionally checks unambiguous adjacent pronoun–auxiliary/modal agreement and abstains on ambiguous subjects. Review flags are advisory, not automatic corrections.
+The optional Python module provides punctuation-based clause segmentation, token offsets, a limited clause graph and conservative agreement review flags. It is not a full dependency parser.
 
-Run `python linguistics/compare_retrieval.py` to compare BM25 with hybrid retrieval on original regression fixtures and five deliberately constructed alias cases. These are development tests, not independent evidence of language accuracy. Run `python -m unittest discover -s linguistics -v` to check regressions. No external API required.
+The default hybrid index combines BM25, normalized aliases and character-trigram cosine similarity. These support alternative wording and partial word matches. Unsupported candidates are filtered. A manually connected grammar-topic graph and personalized PageRank are retained as an opt-in research experiment through `HybridIndex(records, graph_ranking=True)`. The default path does not run PageRank because the existing small corpus and authored fixtures do not demonstrate its incremental value.
+
+The comparison script reports baseline, hybrid and graph-enabled results separately. The five challenge queries were explicitly constructed for alias testing; do not interpret their results as independent evidence of accuracy. Scores are ranking signals, not confidence probabilities. The eight teaching notes are machine-authored and require independent review.
+
+Run `python linguistics/compare_retrieval.py` and `python -m unittest discover -s linguistics -v`.

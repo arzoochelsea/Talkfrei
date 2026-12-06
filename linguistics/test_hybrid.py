@@ -21,3 +21,10 @@ class HybridTests(unittest.TestCase):
         self.assertEqual(analyze("Ich bin müde.")["findings"],[])
     def test_ambiguity(self):
         self.assertEqual(analyze("Sie sind müde.")["findings"],[])
+    def test_graph_is_optional(self):
+        default=self.index.search("nebensatz")[0]["evidence"]
+        experimental=HybridIndex(default_index().records,graph_ranking=True).search("nebensatz")[0]["evidence"]
+        self.assertFalse(default["graph_enabled"])
+        self.assertIsNone(default["graph_score"])
+        self.assertTrue(experimental["graph_enabled"])
+        self.assertIsInstance(experimental["graph_score"],float)
