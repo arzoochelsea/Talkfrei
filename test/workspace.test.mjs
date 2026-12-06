@@ -15,3 +15,5 @@ test('all literal DOM lookups resolve to existing markup',()=>{
 test('reading workspace provides filters and offline download',()=>{for(const id of ['reading','readingSearch','readingLevel','readingType','readingCards'])assert.ok(html.includes('id="'+id+'"'));assert.match(js,/URL\.createObjectURL\(new Blob/);assert.match(js,/link\.download=/);});
 
 test('reply workspace separates reply language from translation and sends reply intent',()=>{for(const id of ['replyOptions','replyIntent','replyLanguage','generateReply'])assert.ok(html.includes('id="'+id+'"'));assert.match(js,/action:'reply'/);assert.match(js,/language:\$\('replyLanguage'\)\.value/);assert.match(js,/intent:\$\('replyIntent'\)\.value\.trim\(\)/);assert.ok(!html.includes('Write or improve a message'));});
+
+test('minimal homepage retains guidance without persistent example buttons',()=>{assert.ok(html.includes('Ask, translate or practise German. Type or speak in English or German.'));assert.ok(!html.includes('id="examples"'));assert.ok(!js.includes('What is the difference between seit and vor?'));assert.ok(html.includes('id="mic"'));assert.ok(html.includes('id="input"'));});

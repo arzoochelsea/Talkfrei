@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- Simplify the assistant home to a heading, one short guidance sentence and the existing composer. Remove persistent example buttons.
+
 ## 1.6.0
 
 - Expand the vocabulary library to 1,062 distinct entries, preserving all 240 original example sentences.
