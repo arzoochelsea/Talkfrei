@@ -11,3 +11,5 @@ test('unified text workspace has one input and no legacy form controls',()=>{
 test('all literal DOM lookups resolve to existing markup',()=>{
  for(const m of js.matchAll(/\$\('([^']+)'\)/g))assert.ok(html.includes('id="'+m[1]+'"'),'Missing '+m[1]);
 });
+
+test('reading workspace provides filters and offline download',()=>{for(const id of ['reading','readingSearch','readingLevel','readingType','readingCards'])assert.ok(html.includes('id="'+id+'"'));assert.match(js,/URL\.createObjectURL\(new Blob/);assert.match(js,/link\.download=/);});

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- Expand the listening directory and add a reading workspace with news, stories, science and documentary links.
+- Include ten original downloadable German practice texts with vocabulary and comprehension questions.
+- Add level, category and search filters without extra services or accounts.
+
 ## 1.3.1 — development candidate
 
 - Merge writing and document translation into one text workspace.
