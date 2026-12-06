@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+test('evaluation dataset has unique IDs and transparent review status',async()=>{const rows=JSON.parse(await readFile(new URL('../benchmarks/scenarios.json',import.meta.url)));assert.ok(rows.length>=50);assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);for(const r of rows){assert.ok(r.input&&r.rubric);assert.equal(r.reviewStatus,'unverified')}});
