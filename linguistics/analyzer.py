@@ -2,6 +2,7 @@
 import re
 import json
 import sys
+from retrieval import default_index
 
 TOKEN = re.compile(r"[^\W\d_]+(?:[-'][^\W\d_]+)*|\d+(?:[.,]\d+)*|[^\w\s]", re.UNICODE)
 SUB = {"weil", "dass", "obwohl", "wenn", "während", "ob", "damit", "bevor", "nachdem"}
@@ -41,6 +42,7 @@ def analyze(text):
             if verb != c["tokens"][-1]:
                 findings.append({"code": "SUBORDINATE_VERB_POSITION", "clause": c["id"], "severity": "review", "explanation": "Check finite verb placement in this subordinate clause; exceptions exist."})
     return {"version": "1", "tokens": nodes, "clauses": clauses, "edges": edges, "findings": findings,
+            "knowledge": default_index().search(text),
             "summary": {"token_count": len(nodes), "clause_count": len(clauses), "subordinate_count": sum(c["kind"] == "subordinate" for c in clauses), "finding_count": len(findings)},
             "limitations": "Punctuation-based clauses and limited finite-verb lexicon; no full syntactic or grammatical validation."}
 

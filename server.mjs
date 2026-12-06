@@ -39,9 +39,11 @@ try{const level=['A1','A2','B1','B2','C1','C2'].includes(data.level)?data.level:
 const detailed=depth==='deep'||/explain in detail|ausführlich|step by step/i.test(message);
 const writing=/\b(email|e-mail|letter|anschreiben|brief|message|whatsapp)\b/i.test(message);
 const hint=classifyIntent(message);
-const structure=!documentMode&&!drafting&&hint==='correction'?await analyzeGerman(message):null;
+const structure=!documentMode&&!drafting&&['correction','grammar','vocabulary'].includes(hint)?await analyzeGerman(message):null;
 const structuralHint=structure?.findings.some(x=>x.code==='SUBORDINATE_VERB_POSITION')?' Heuristic check flagged possible subordinate-clause verb placement. Verify independently; do not treat as proof.':'';
-const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth)+(hint==='unknown'?'':' Routing hint (verify against context): '+hint+'.')+structuralHint;
+const knowledge=Array.isArray(structure?.knowledge)?structure.knowledge.slice(0,3).map(({id,rule,examples,exceptions})=>({id,rule,examples,exceptions})):[];
+const grounding=knowledge.length?' Optional local teaching notes (not independently reviewed; check relevance and exceptions, do not claim external verification): '+JSON.stringify(knowledge):'';
+const system=documentMode?documentPrompt(data.document.language):drafting?draftPrompt(data.draft):prompt(level,mode,depth)+(hint==='unknown'?'':' Routing hint (verify against context): '+hint+'.')+structuralHint+grounding;
 const userContent=documentMode?JSON.stringify({source:message}):drafting?draftInput(message,data.draft):message;
 const started=Date.now();
 let lastError='The AI returned an incomplete answer. Please try again.';

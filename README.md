@@ -82,3 +82,7 @@ Run `npm run check` and `npm test` locally. For a container: `docker build -t ta
 ## Optional Python, Grafana and AWS staging
 
 The Python clause-graph analyzer generates token spans, heuristic clause relationships and review flags independently of Gemini. Enable with `PYTHON_ANALYSIS=true` when Python 3 is installed; ordinary Render hosting remains unchanged. Run `python -m unittest discover -s linguistics -v`. For local monitoring, set `GRAFANA_ADMIN_PASSWORD` and run `docker compose up --build`; Grafana is on localhost:3001. See [AWS staging](infra/aws/README.md) for opt-in Terraform infrastructure. No AWS resources are provisioned by CI.
+
+## Offline linguistic retrieval
+
+A dependency-free Python BM25 index ranks original teaching notes by query relevance. The optional Python bridge retrieves relevant notes for grammar, vocabulary and correction requests; the AI is instructed to verify relevance and exceptions. The corpus is small and machine-authored, not independently reviewed. Run `python linguistics/evaluate.py` for authored retrieval regression results, not a language-accuracy claim. The same code operates without a cloud model.
